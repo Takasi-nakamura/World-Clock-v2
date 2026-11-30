@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+
+  <g transform="translate(256 256)"
+     fill="none"
+     stroke="#FFFFFF"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <!-- Outer clock ring -->
+    <circle r="166" stroke-width="12"/>
+
+    <!-- Globe longitude lines -->
+    <ellipse rx="72" ry="166" stroke-width="5" opacity="0.65"/>
+    <ellipse rx="132" ry="166" stroke-width="3" opacity="0.35"/>
+
+    <!-- Globe latitude lines -->
+    <path d="M-151 -65 Q0 -105 151 -65"
+          stroke-width="4" opacity="0.5"/>
+    <path d="M-151 65 Q0 105 151 65"
+          stroke-width="4" opacity="0.5"/>
+    <path d="M-165 0 H165"
+          stroke-width="3" opacity="0.35"/>
+
+    <!-- Clock hands -->
+    <path d="M0 0 L0 -91"
+          stroke-width="13"/>
+    <path d="M0 0 L75 39"
+          stroke-width="13"/>
+
+    <!-- Center -->
+    <circle r="11" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Minimal hour markers -->
+    <path d="M0 -183 V-169 M183 0 H169
+             M0 183 V169 M-183 0 H-169"
+          stroke-width="7"/>
+  </g>
+</svg>

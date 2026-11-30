@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>World Clock</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+JP+N&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Status bar spacer for iOS -->
+  <div class="status-bar-spacer"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo-group">
+      <img src="icon.svg" alt="" class="logo-icon">
+      <h1 class="logo">World Clock</h1>
+    </div>
+    <button class="btn-add" id="btnAddCity" aria-label="都市を追加">
+      <i data-lucide="plus-circle"></i>
+    </button>
+  </header>
+
+  <!-- Add City Dropdown -->
+  <div class="add-dropdown" id="addDropdown">
+    <div class="dropdown-search-wrapper">
+      <i data-lucide="search" class="dropdown-search-icon"></i>
+      <input type="text" id="citySearchInput" placeholder="都市名で検索（例：東京、ニューヨーク）..." autocomplete="off">
+    </div>
+
+    <!-- Favorites -->
+    <div class="dropdown-section">
+      <h3 class="section-title"><i data-lucide="star" class="star-icon"></i> お気に入り</h3>
+      <ul class="city-list" id="favoritesList"></ul>
+    </div>
+
+    <!-- All Timezones -->
+    <div class="dropdown-section">
+      <h3 class="section-title">すべてのタイムゾーン</h3>
+      <ul class="city-list" id="allTimezonesList"></ul>
+    </div>
+  </div>
+
+  <!-- Clocks Grid -->
+  <main class="clocks-grid" id="clocksGrid">
+    <!-- Cards are dynamically inserted here -->
+  </main>
+
+  <!-- Empty State -->
+  <div class="empty-state" id="emptyState">
+    <i data-lucide="globe" class="empty-icon"></i>
+    <p class="empty-title">都市を追加</p>
+    <p class="empty-subtitle">右上＋ボタンをタップして時計を追加してください</p>
+  </div>
+
+  <!-- Time Comparison Button -->
+  <button class="compare-btn" id="btnCompare">
+    <i data-lucide="timer"></i>
+    <span>時間を比較</span>
+  </button>
+
+  <!-- Bottom Sheet Overlay -->
+  <div class="bottom-sheet-overlay" id="sheetOverlay"></div>
+
+  <!-- City Detail Bottom Sheet -->
+  <div class="bottom-sheet city-detail-sheet" id="cityDetailSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content">
+      <h2 class="sheet-title" id="detailCityName">東京</h2>
+      <p class="sheet-subtitle" id="detailTimezone">Asia/Tokyo</p>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">UTC</span>
+          <span class="detail-value" id="detailUtcOffset">+09:00</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">時間帯</span>
+          <span class="detail-value" id="detailPeriod">昼間</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">現在時刻</span>
+          <span class="detail-value" id="detailCurrentTime">--:--:--</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">日付</span>
+          <span class="detail-value" id="detailDate">---</span>
+        </div>
+      </div>
+
+      <!-- Analog clock in detail -->
+      <div class="detail-analog-clock">
+        <div class="detail-clock-face" id="detailClockFace"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Bottom Sheet -->
+  <div class="bottom-sheet comparison-sheet" id="comparisonSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content">
+      <h2 class="sheet-title">時間を比較</h2>
+
+      <!-- Reference timezone selector -->
+      <div class="compare-section">
+        <label class="section-label">基準タイムゾーン</label>
+        <select class="compare-select" id="refTimezoneSelect"></select>
+      </div>
+
+      <!-- Real-time toggle -->
+      <div class="compare-section">
+        <div class="toggle-row">
+          <span class="toggle-label">リアルタイム</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="realtimeToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Custom time dials (when realtime is off) -->
+      <div class="compare-section" id="customTimeSection">
+        <label class="section-label">設定時刻</label>
+        <div class="dial-row">
+          <div class="dial-container">
+            <button class="dial-btn dial-up" data-dial="hour" data-dir="up"><i data-lucide="chevron-up"></i></button>
+            <div class="dial-display" id="dialHour">09</div>
+            <button class="dial-btn dial-down" data-dial="hour" data-dir="down"><i data-lucide="chevron-down"></i></button>
+          </div>
+          <span class="dial-separator">:</span>
+          <div class="dial-container">
+            <button class="dial-btn dial-up" data-dial="minute" data-dir="up"><i data-lucide="chevron-up"></i></button>
+            <div class="dial-display" id="dialMinute">00</div>
+            <button class="dial-btn dial-down" data-dial="minute" data-dir="down"><i data-lucide="chevron-down"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset time chips (horizontal scroll) -->
+      <div class="compare-section">
+        <label class="section-label">プリセット</label>
+        <div class="preset-scroll" id="presetGrid">
+          <button class="preset-chip" data-hour="0" data-minute="00">
+            <span class="preset-time">00:00</span><span class="preset-label">深夜</span>
+          </button>
+          <button class="preset-chip" data-hour="3" data-minute="00">
+            <span class="preset-time">03:00</span><span class="preset-label">未明</span>
+          </button>
+          <button class="preset-chip" data-hour="6" data-minute="00">
+            <span class="preset-time">06:00</span><span class="preset-label">朝</span>
+          </button>
+          <button class="preset-chip" data-hour="9" data-minute="00">
+            <span class="preset-time">09:00</span><span class="preset-label">午前中</span>
+          </button>
+          <button class="preset-chip" data-hour="12" data-minute="00">
+            <span class="preset-time">12:00</span><span class="preset-label">正午</span>
+          </button>
+          <button class="preset-chip" data-hour="15" data-minute="00">
+            <span class="preset-time">15:00</span><span class="preset-label">午後</span>
+          </button>
+          <button class="preset-chip" data-hour="18" data-minute="00">
+            <span class="preset-time">18:00</span><span class="preset-label">夕方</span>
+          </button>
+          <button class="preset-chip" data-hour="21" data-minute="00">
+            <span class="preset-time">21:00</span><span class="preset-label">夜</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparison results -->
+      <div class="compare-section" id="comparisonResults">
+        <label class="section-label">比較結果</label>
+        <div class="compare-list" id="compareList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

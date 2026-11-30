@@ -1,0 +1,30 @@
+{
+  "name": "World Clock",
+  "short_name": "WorldClock",
+  "description": "モダンなUIの世界時間比較アプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1c1c1e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["utilities", "time"],
+  "shortcuts": [
+    {
+      "name": "時間を比較",
+      "url": "/?action=compare",
+      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96" }]
+    }
+  ]
+}
